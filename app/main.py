@@ -1,76 +1,68 @@
-# # from fastapi import FastAPI
-# # from fastapi.middleware.cors import CORSMiddleware
-# # from fastapi.staticfiles import StaticFiles
-# # from .database import Base, engine
-# # from .routes import router
-
-# # Base.metadata.create_all(bind=engine)
-
-# # app = FastAPI()
-
-# # app.add_middleware(
-# #     CORSMiddleware,
-# #     allow_origins=["http://localhost:5173"],
-# #     allow_credentials=True,
-# #     allow_methods=["*"],
-# #     allow_headers=["*"],
-# # )
-
-# # app.include_router(router)
-# # app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
-# from fastapi import FastAPI
-# from fastapi.middleware.cors import CORSMiddleware
-# from fastapi.staticfiles import StaticFiles
-# from .database import Base, engine
-# from .routes import router
-
-# Base.metadata.create_all(bind=engine)
-
-# app = FastAPI()
-
-# app.add_middleware(
-#     CORSMiddleware,
-#     allow_origins=["http://localhost:5173"],
-#     allow_credentials=True,
-#     allow_methods=["*"],
-#     allow_headers=["*"],
-# )
-
-# app.include_router(router)
-# app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+# app/main.py
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-# from sqladmin import Admin
+from starlette.middleware.sessions import SessionMiddleware
+
+from .database import Base, engine
+from .routes import router
 from .admin_auth import AdminAuth
 from sqladmin import Admin
-from .database import engine
-from .routes import router
 from .admin import ProjectAdmin, ClientAdmin
-from starlette.middleware.sessions import SessionMiddleware
-app = FastAPI()
 
+# ----------------------------
+# CREATE DATABASE TABLES
+# ----------------------------
+Base.metadata.create_all(bind=engine)
+
+# ----------------------------
+# FASTAPI APP
+# ----------------------------
+app = FastAPI(title="My Project API")
+
+# ----------------------------
 # CORS
+# ----------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],  # production me domain set karo
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# ----------------------------
+# SESSION MIDDLEWARE
+# ----------------------------
 app.add_middleware(
     SessionMiddleware,
-    secret_key="SUPER_SECRET_KEY"
+    secret_key=os.getenv("SESSION_SECRET", "fallback_session_secret")
 )
 
-# API Routes
+# ----------------------------
+# API ROUTES
+# ----------------------------
 app.include_router(router)
 
-# Uploads
+# ----------------------------
+# STATIC FILES
+# ----------------------------
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
-authentication_backend = AdminAuth(secret_key="SUPER_SECRET_ADMIN_KEY")
-# 🔥 ADMIN PANEL
-admin = Admin(app, engine,authentication_backend=authentication_backend)
+
+# ----------------------------
+# ADMIN PANEL
+# ----------------------------
+authentication_backend = AdminAuth(
+    secret_key=os.getenv("ADMIN_SECRET", "fallback_admin_secret")
+)
+admin = Admin(app, engine, authentication_backend=authentication_backend)
 admin.add_view(ProjectAdmin)
 admin.add_view(ClientAdmin)
+
+# ----------------------------
+# HEALTHCHECK (Optional)
+# ----------------------------
+@app.get("/health")
+def health():
+    return {"status": "ok"}
