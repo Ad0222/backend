@@ -28,10 +28,3 @@ class Subscriber(Base):
     __tablename__ = "subscribers"
     id = Column(Integer, primary_key=True)
     email = Column(String, unique=True)
-
-class AdminUser(Base):
-    __tablename__ = "admin_users"
-
-    id = Column(Integer, primary_key=True)
-    username = Column(String, unique=True)
-    password = Column(String)
