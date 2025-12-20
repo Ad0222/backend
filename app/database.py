@@ -1,19 +1,12 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-import os
 
-# Render environment variable, set in Render Dashboard
-DATABASE_URL = os.getenv("DATABASE_URL")  # e.g., "postgresql://user:pass@host:5432/dbname"
+DATABASE_URL = os.getenv("DATABASE_URL")  # Render ka environment variable
 
-# SQLAlchemy engine
-engine = create_engine(DATABASE_URL, echo=True)  # echo=True optional, debugging ke liye
-
-# Session maker
+engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
-
-# Base class for models
 Base = declarative_base()
 
-# Only run create_all if running locally (optional)
-if os.getenv("RENDER") != "true":
-    Base.metadata.create_all(bind=engine)
+# Tables create (sirf local development me use kar sakte ho)
+Base.metadata.create_all(bind=engine)
