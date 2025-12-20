@@ -1,17 +1,18 @@
-from sqladmin.authentication import AuthenticationBackend
-from starlette.requests import Request
+import os
 
-class AdminAuth(AuthenticationBackend):
-    async def login(self, request: Request) -> bool:
-        form = await request.form()
-        if form.get("username") == "admin" and form.get("password") == "admin123":
-            request.session["admin"] = True
-            return True
-        return False
+if os.getenv("RENDER") != "true":
+    from sqladmin.authentication import AuthenticationBackend
 
-    async def logout(self, request: Request) -> bool:
-        request.session.clear()
-        return True
+    class AdminAuth(AuthenticationBackend):
+        async def login(self, request):
+            form = await request.form()
+            if form.get("username") == "admin" and form.get("password") == "admin":
+                request.session.update({"token": "admin"})
+                return True
+            return False
 
-    async def authenticate(self, request: Request) -> bool:
-        return request.session.get("admin", False)
+        async def logout(self, request):
+            request.session.clear()
+
+        async def authenticate(self, request):
+            return request.session.get("token") == "admin"

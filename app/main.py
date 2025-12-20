@@ -1,23 +1,36 @@
 from fastapi import FastAPI
-from sqladmin import Admin
-from starlette.middleware.sessions import SessionMiddleware
-
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from .database import engine
-from .admin_auth import AdminAuth
-from .admin_views import ProjectAdmin, ClientAdmin
+from .routes import router
+import os
 
 app = FastAPI()
 
+# ---------- CORS ----------
 app.add_middleware(
-    SessionMiddleware,
-    secret_key="SUPER_SECRET_KEY_123"
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-admin = Admin(
-    app,
-    engine,
-    authentication_backend=AdminAuth()
-)
+# ---------- ROUTES ----------
+app.include_router(router)
 
-admin.add_view(ProjectAdmin)
-admin.add_view(ClientAdmin)
+# ---------- UPLOADS ----------
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
+# ---------- SQLADMIN (DEV ONLY) ----------
+IS_RENDER = os.getenv("RENDER") == "true"
+
+if not IS_RENDER:
+    from sqladmin import Admin
+    from .admin_auth import AdminAuth
+    from .admin import ProjectAdmin, ClientAdmin
+
+    authentication_backend = AdminAuth(secret_key="SUPER_SECRET_ADMIN_KEY")
+    admin = Admin(app, engine, authentication_backend=authentication_backend)
+    admin.add_view(ProjectAdmin)
+    admin.add_view(ClientAdmin)
