@@ -1,36 +1,3 @@
-# from sqladmin import ModelView
-# from .models import Project, Client
-
-# class ProjectAdmin(ModelView, model=Project):
-#     column_list = [
-#         Project.id,
-#         Project.name,
-#         Project.description,
-#         Project.image,
-#     ]
-
-#     form_columns = [
-#         Project.name,
-#         Project.description,
-#         Project.image,
-#     ]
-
-
-# class ClientAdmin(ModelView, model=Client):
-#     column_list = [
-#         Client.id,
-#         Client.name,
-#         Client.designation,
-#         Client.description,
-#         Client.image,
-#     ]
-
-#     form_columns = [
-#         Client.name,
-#         Client.designation,
-#         Client.description,
-#         Client.image,
-#     ]
 from sqladmin import ModelView
 from fastapi import UploadFile
 import os
